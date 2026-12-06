@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace FftFlat
 {
     /// <summary>
-    /// Performs real Fourier transform.
+    /// Provides real Fourier transform.
     /// </summary>
     public sealed class RealFourierTransform
     {
@@ -15,9 +15,11 @@ namespace FftFlat
         private readonly double inverseScaling;
 
         /// <summary>
-        /// Initializes the real FFT with the given length.
+        /// Initializes a new instance of the <see cref="RealFourierTransform"/> class with the specified length.
         /// </summary>
-        /// <param name="length">The length of the FFT.</param>
+        /// <param name="length">
+        /// The length of the FFT.
+        /// </param>
         /// <remarks>
         /// The FFT length must be even and a power of two.
         /// </remarks>
@@ -25,17 +27,17 @@ namespace FftFlat
         {
             if (length < 2)
             {
-                throw new ArgumentException("The FFT Length must be greater than or equal to one.", nameof(length));
+                throw new ArgumentOutOfRangeException(nameof(length), $"The FFT length must be greater than or equal to two, but was '{length}'.");
             }
 
             if (length % 2 != 0)
             {
-                throw new ArgumentException("The FFT Length must be even.", nameof(length));
+                throw new ArgumentException($"The FFT length must be even, but was '{length}'.", nameof(length));
             }
 
             if ((length & (length - 1)) != 0)
             {
-                throw new ArgumentException("The FFT length must be a power of two.", nameof(length));
+                throw new ArgumentException($"The FFT length must be a power of two, but was '{length}'.", nameof(length));
             }
 
             this.length = length;
@@ -47,21 +49,23 @@ namespace FftFlat
         /// <summary>
         /// Performs forward real FFT in-place.
         /// </summary>
-        /// <param name="samples">The samples to be transformed.</param>
+        /// <param name="samples">
+        /// The samples to be transformed.
+        /// </param>
         /// <returns>
-        /// Returns the view of the results as a <see cref="Span{T}"/> of <see cref="Complex"/> after the FFT is performed in-place.
+        /// A <see cref="Span{T}"/> of <see cref="Complex"/> representing the transformed spectrum in-place.
         /// This view can be used when performing an inverse transform.
         /// </returns>
         /// <remarks>
-        /// The length of the <paramref name="samples"/> must be the FFT length + 2.
-        /// The last two elements of the <paramref name="samples"/> are used to store the Nyquist frequency component after the forward transform.
+        /// The length of <paramref name="samples"/> must be <c>Length + 2</c>.
+        /// The last two elements of <paramref name="samples"/> are used to store the Nyquist frequency component after the forward transform.
         /// These two elements are ignored in the forward transform.
         /// </remarks>
         public unsafe Span<Complex> Forward(Span<double> samples)
         {
             if (samples.Length != length + 2)
             {
-                throw new ArgumentException("The length of the span must be the FFT length + 2.", nameof(samples));
+                throw new ArgumentException($"The length of 'samples' must be 'Length + 2 = {length + 2}', but was '{samples.Length}'.", nameof(samples));
             }
 
             fixed (double* a = samples)
@@ -88,19 +92,21 @@ namespace FftFlat
         /// <summary>
         /// Performs inverse real FFT in-place.
         /// </summary>
-        /// <param name="spectrum">The spectrum to be transformed.</param>
+        /// <param name="spectrum">
+        /// The spectrum to be transformed.
+        /// </param>
         /// <returns>
-        /// Returns the view of the results as a <see cref="Span{T}"/> of <see cref="double"/> after the inverse FFT is performed in-place.
-        /// The length of this view is the FFT length + 2. The last two elements are cleared to zero.
+        /// A <see cref="Span{T}"/> of <see cref="double"/> representing the reconstructed samples in-place.
+        /// The length of this view is <c>Length + 2</c>, and the last two elements are cleared to zero.
         /// </returns>
-        /// /// <remarks>
-        /// The length of the <paramref name="spectrum"/> must be the FFT length / 2 + 1.
+        /// <remarks>
+        /// The length of <paramref name="spectrum"/> must be <c>Length / 2 + 1</c>.
         /// </remarks>
         public unsafe Span<double> Inverse(Span<Complex> spectrum)
         {
             if (spectrum.Length != length / 2 + 1)
             {
-                throw new ArgumentException("The length of the span must be the FFT length / 2 + 1", nameof(spectrum));
+                throw new ArgumentException($"The length of 'spectrum' must be 'Length / 2 + 1 = {length / 2 + 1}', but was '{spectrum.Length}'.", nameof(spectrum));
             }
 
             fixed (Complex* ptr = spectrum)
@@ -129,7 +135,7 @@ namespace FftFlat
         }
 
         /// <summary>
-        /// The length of the FFT.
+        /// Gets the length of the FFT.
         /// </summary>
         public int Length => length;
     }
