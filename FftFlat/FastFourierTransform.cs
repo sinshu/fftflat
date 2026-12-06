@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace FftFlat
 {
     /// <summary>
-    /// Performs fast Fourier transform (FFT).
+    /// Provides fast Fourier transform (FFT).
     /// </summary>
     public sealed class FastFourierTransform
     {
@@ -15,9 +15,11 @@ namespace FftFlat
         private readonly double inverseScaling;
 
         /// <summary>
-        /// Initializes the FFT with the given length.
+        /// Initializes a new instance of the <see cref="FastFourierTransform"/> class with the specified length.
         /// </summary>
-        /// <param name="length">The length of the FFT.</param>
+        /// <param name="length">
+        /// The length of the FFT.
+        /// </param>
         /// <remarks>
         /// The FFT length must be a power of two.
         /// </remarks>
@@ -25,12 +27,12 @@ namespace FftFlat
         {
             if (length < 1)
             {
-                throw new ArgumentException("The FFT Length must be greater than or equal to one.", nameof(length));
+                throw new ArgumentOutOfRangeException(nameof(length), $"The FFT length must be greater than or equal to one, but was '{length}'.");
             }
 
             if ((length & (length - 1)) != 0)
             {
-                throw new ArgumentException("The FFT length must be a power of two.", nameof(length));
+                throw new ArgumentException($"The FFT length must be a power of two, but was '{length}'.", nameof(length));
             }
 
             this.length = length;
@@ -42,12 +44,14 @@ namespace FftFlat
         /// <summary>
         /// Performs forward FFT in-place.
         /// </summary>
-        /// <param name="samples">The samples to be transformed.</param>
+        /// <param name="samples">
+        /// The samples to be transformed.
+        /// </param>
         public unsafe void Forward(Span<Complex> samples)
         {
             if (samples.Length != length)
             {
-                throw new ArgumentException("The length of the span must match the FFT length.", nameof(samples));
+                throw new ArgumentException($"The length of 'samples' must be '{length}', but was '{samples.Length}'.", nameof(samples));
             }
 
             fixed (Complex* a = samples)
@@ -62,12 +66,14 @@ namespace FftFlat
         /// <summary>
         /// Performs inverse FFT in-place.
         /// </summary>
-        /// <param name="spectrum">The spectrum to be transformed.</param>
+        /// <param name="spectrum">
+        /// The spectrum to be transformed.
+        /// </param>
         public unsafe void Inverse(Span<Complex> spectrum)
         {
             if (spectrum.Length != length)
             {
-                throw new ArgumentException("The length of the span must match the FFT length.", nameof(spectrum));
+                throw new ArgumentException($"The length of 'spectrum' must be '{length}', but was '{spectrum.Length}'.", nameof(spectrum));
             }
 
             fixed (Complex* a = spectrum)
@@ -82,7 +88,7 @@ namespace FftFlat
         }
 
         /// <summary>
-        /// The length of the FFT.
+        /// Gets the length of the FFT.
         /// </summary>
         public int Length => length;
     }
